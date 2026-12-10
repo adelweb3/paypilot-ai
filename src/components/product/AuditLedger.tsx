@@ -40,7 +40,9 @@ export function AuditLedger({ onOpenProof }: { onOpenProof: (log: AuditLog) => v
 
   const exportCsv = () => {
     const header = ["id", "timestamp", "status", "rule", "recipient", "wallet", "amount_usdc", "connector", "signature", "reason"];
-    const esc = (v: string) => `"${v.replace(/"/g, '""')}"`;
+    // Prefix text that starts like a formula (=, +, -, @) so spreadsheet apps show it as text instead of running it.
+    const neutralize = (v: string) => (/^[=+\-@\t\r]/.test(v) && !/^-?\d+(\.\d+)?$/.test(v) ? `'${v}` : v);
+    const esc = (v: string) => `"${neutralize(v).replace(/"/g, '""')}"`;
     const rows = filtered.map((l) =>
       [l.id, formatISO(l.timestamp), l.status, l.ruleTitle, l.recipientName, l.recipientWallet, l.amount.toFixed(2), l.connectorLabel, l.signature ?? "", l.reason]
         .map((v) => esc(String(v)))
